@@ -10,6 +10,8 @@ on:
 permissions:
   contents: read
   packages: write
+  id-token: write
+  attestations: write
 
 jobs:
   build:
@@ -25,8 +27,16 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - uses: docker/build-push-action@v6
+        id: push
         with:
           context: relay
           platforms: linux/amd64,linux/arm64
           push: ${{ github.event_name == 'push' }}
           tags: ghcr.io/activout/nordray-tunnel-relay:sha-${{ github.sha }}
+      - name: Attest the image
+        if: github.event_name == 'push'
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-name: ghcr.io/activout/nordray-tunnel-relay
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true

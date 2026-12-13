@@ -26,6 +26,8 @@ nordray-tunnel install-frpc
 # Prints the resources and costs, asks for confirmation, then provisions.
 # The API key is asked for once (hidden) and kept in the OS credential store.
 # The relay image defaults to ghcr.io/activout/nordray-tunnel-relay:<version>.
+# Images for versions after v1.0.1 have a build provenance attestation:
+#  gh attestation verify oci://ghcr.io/activout/nordray-tunnel-relay:<version> --repo activout/nordray-tunnel
 nordray-tunnel setup --region DK
 
 # Publish a local service. With the domain in Bunny DNS the record is created;

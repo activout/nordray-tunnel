@@ -1,8 +1,9 @@
 # Release when a v* tag is pushed: test, push the relay image
 # ghcr.io/activout/nordray-tunnel-relay:<tag> (the CLI's default --image),
 # build the CLI for six platforms, and publish SHA256SUMS and build
-# provenance attestations. Verify a download with:
+# provenance attestations for the CLI and the image. Verify them with:
 #   gh attestation verify nordray-tunnel_<version>_<os>_<arch> --repo activout/nordray-tunnel
+#   gh attestation verify oci://ghcr.io/activout/nordray-tunnel-relay:<tag> --repo activout/nordray-tunnel
 name: release
 
 on:
@@ -38,12 +39,19 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Push the relay image
+        id: relay
         uses: docker/build-push-action@v6
         with:
           context: relay
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ghcr.io/activout/nordray-tunnel-relay:${{ github.ref_name }}
+      - name: Attest the relay image
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-name: ghcr.io/activout/nordray-tunnel-relay
+          subject-digest: ${{ steps.relay.outputs.digest }}
+          push-to-registry: true
 
       - name: Build
         env:
@@ -61,7 +69,7 @@ jobs:
           cat dist/SHA256SUMS
 
       - name: Attest build provenance
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: dist/nordray-tunnel_*
 
